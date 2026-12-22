@@ -1,13 +1,13 @@
 # Architecture Diagrams
 
-Keep source files for diagrams here where possible (for example, Mermaid `.mmd`, Draw.io `.drawio`, or editable SVG).
+## ODK Central two-tier AWS architecture
 
-Recommended diagrams:
+![ODK Central two-tier AWS architecture](architecture.svg)
 
-1. **Logical architecture** — users, public entry point, frontend, backend and data services.
-2. **AWS network topology** — VPC, availability zones, public/private subnets, route tables, gateways and security boundaries.
-3. **Deployment flow** — build/configuration steps and service dependencies.
+The diagram summarizes the documented deployment in AWS Thailand (`ap-southeast-7`): Cloudflare Proxied public HTTPS access to ODK-FE in the public subnet, private PostgreSQL on ODK-BE, and NAT Gateway outbound connectivity for the private subnet.
 
-Before publishing an exported diagram, check that it does not reveal AWS account IDs, sensitive IP addresses, private hostnames, credentials, respondent information or other confidential details.
+- [View the SVG diagram](architecture.svg)
+- [Architecture details](../docs/architecture.md)
+- [Network design](../docs/network-design.md)
 
-The logical architecture currently lives in [docs/architecture.md](../docs/architecture.md). Replace or supplement it with a verified as-built diagram after comparing it with the live AWS environment.
+The diagram is a documentation illustration based on the implementation guide and confirmed Cloudflare Proxied setting. Confirm live security group and management paths before using it as a change or audit record. It intentionally omits account IDs, public IPs, private IPs and credentials.
