@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1040" viewBox="0 0 1600 1040" role="img" aria-labelledby="title desc">
+<title id="title">ODK Central two-tier AWS architecture</title>
+<desc id="desc">AWS Thailand region, single availability zone, Cloudflare proxied HTTPS entry, public frontend EC2, private PostgreSQL backend EC2, and NAT gateway for backend outbound access.</desc>
+<defs>
+  <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0 0 L12 6 L0 12 Z" fill="#dce6f2"/></marker>
+  <marker id="green" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0 0 L12 6 L0 12 Z" fill="#50d890"/></marker>
+  <marker id="purple" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0 0 L12 6 L0 12 Z" fill="#c18aff"/></marker>
+  <style>
+    text{font-family:Inter,Arial,sans-serif;fill:#edf3fb}
+    .muted{fill:#b7c4d5}.small{font-size:20px}.medium{font-size:24px}.heading{font-size:32px;font-weight:700}
+    .panel{fill:#121e2b;stroke:#e69a35;stroke-width:4}.public{fill:#10251f;stroke:#4edb83;stroke-width:3;stroke-dasharray:12 9}
+    .private{fill:#101e32;stroke:#55a9ff;stroke-width:3;stroke-dasharray:12 9}
+    .node{fill:#172b3d;stroke:#e5a03b;stroke-width:3}.backend{fill:#14283e;stroke:#55a9ff;stroke-width:3}
+    .cloud{fill:#2b251b;stroke:#f0ae32;stroke-width:3}.line{stroke:#dce6f2;stroke-width:4;fill:none;marker-end:url(#arrow)}
+    .dbline{stroke:#50d890;stroke-width:4;fill:none;marker-end:url(#green)}
+    .admin{stroke:#c18aff;stroke-width:4;fill:none;stroke-dasharray:10 8;marker-end:url(#purple)}
+  </style>
+</defs>
+<rect width="1600" height="1040" fill="#0b1119"/>
+<text x="800" y="58" text-anchor="middle" class="heading">ODK Central — Two-Tier AWS Architecture</text>
+<text x="800" y="96" text-anchor="middle" class="medium muted">AWS Thailand · ap-southeast-7 · Availability Zone ap-southeast-7c</text>
+
+<rect x="42" y="145" width="310" height="105" rx="16" fill="#152433" stroke="#9fb5d4" stroke-width="3"/>
+<text x="197" y="188" text-anchor="middle" class="medium" font-weight="700">Web / ODK Collect users</text>
+<text x="197" y="222" text-anchor="middle" class="small muted">Public internet</text>
+
+<rect x="520" y="145" width="410" height="105" rx="16" class="cloud"/>
+<text x="725" y="188" text-anchor="middle" class="medium" font-weight="700">Cloudflare DNS + Proxy</text>
+<text x="725" y="222" text-anchor="middle" class="small muted">Proxied · orange cloud · HTTPS</text>
+
+<rect x="1190" y="145" width="350" height="105" rx="16" fill="#1d1a2d" stroke="#c5a5f5" stroke-width="3"/>
+<text x="1365" y="188" text-anchor="middle" class="medium" font-weight="700">Administrator PC</text>
+<text x="1365" y="222" text-anchor="middle" class="small muted">Controlled SSH / management</text>
+
+<path d="M352 197 H510" class="line"/><text x="430" y="176" text-anchor="middle" class="small muted">HTTPS 443</text>
+<path d="M725 250 V315" class="line"/><text x="835" y="292" class="small muted">Origin HTTPS</text>
+
+<rect x="42" y="315" width="1516" height="675" rx="24" class="panel"/>
+<text x="78" y="365" class="heading">AWS VPC · 172.31.0.0/16</text>
+<text x="1515" y="365" text-anchor="end" class="medium muted">Single AZ: ap-southeast-7c</text>
+
+<rect x="75" y="405" width="1450" height="315" rx="20" class="public"/>
+<text x="110" y="450" class="heading" fill="#65e69a">Public subnet · 172.31.32.0/20</text>
+<rect x="515" y="485" width="590" height="190" rx="18" class="node"/>
+<text x="810" y="530" text-anchor="middle" class="heading">ODK-FE · EC2</text>
+<text x="810" y="566" text-anchor="middle" class="medium" fill="#f4bd61">Elastic IP · Ubuntu 26.04.1 LTS</text>
+<rect x="555" y="590" width="510" height="34" rx="8" fill="#26394a" stroke="#8295aa"/>
+<text x="810" y="615" text-anchor="middle" class="small">Nginx + Let's Encrypt</text>
+<rect x="555" y="632" width="510" height="32" rx="8" fill="#26394a" stroke="#8295aa"/>
+<text x="810" y="656" text-anchor="middle" class="small">ODK Central v2026.4.1 · Docker Compose</text>
+
+<rect x="1170" y="500" width="300" height="120" rx="16" fill="#2b251b" stroke="#e7a33b" stroke-width="3"/>
+<text x="1320" y="545" text-anchor="middle" class="medium" font-weight="700">NAT Gateway</text>
+<text x="1320" y="580" text-anchor="middle" class="small muted">Outbound path for private subnet</text>
+<path d="M1105 560 H1158" class="line"/>
+
+<rect x="75" y="755" width="1450" height="195" rx="20" class="private"/>
+<text x="110" y="800" class="heading" fill="#79baff">Private subnet · 172.31.48.0/24</text>
+<rect x="515" y="820" width="590" height="105" rx="18" class="backend"/>
+<text x="810" y="862" text-anchor="middle" class="heading">ODK-BE · EC2</text>
+<text x="810" y="897" text-anchor="middle" class="medium">PostgreSQL 18.7 · Private IP only · No public inbound</text>
+
+<path d="M810 675 V808" class="dbline"/>
+<text x="945" y="742" class="small" fill="#72e6a4">PostgreSQL TLS · TCP 5432</text>
+<path d="M1320 620 V735 H1450 V852 H1120" class="line"/>
+<text x="1340" y="708" class="small muted">Private subnet egress via NAT</text>
+
+<path d="M1365 250 V285 H1125 V525 H1118" class="admin"/>
+<text x="1190" y="282" class="small" fill="#d4b5ff">SSH / management path (restricted)</text>
+
+<rect x="65" y="1005" width="1470" height="1" fill="#33465a"/>
+<text x="800" y="1030" text-anchor="middle" class="small muted">Web access: HTTPS 443 · FE-to-BE database: TLS 5432 · Backend has no public IP</text>
+</svg>
