@@ -1,4 +1,4 @@
-# ODK Central on AWS — Infrastructure Design
+# ODK Central Two Tier Architecture
 
 A documentation-first project describing the AWS infrastructure design and deployment approach for an ODK Central implementation.
 
