@@ -2,66 +2,58 @@
 
 ## Security objectives
 
-- Keep backend and data services off the public internet.
-- Permit only required application and administrative traffic.
-- Protect credentials and persistent data.
-- Maintain a repeatable patching, backup and recovery process.
-- Avoid publishing sensitive operational details in a public repository.
-
-## Identity and access
-
-- Use IAM roles for EC2 workloads where AWS API access is required.
-- Apply least-privilege IAM policies.
-- Require MFA for human AWS identities.
-- Prefer IAM Identity Center or another centrally managed identity approach where available.
-- Use Systems Manager Session Manager for administration when configured.
-- Avoid shared administrator accounts and long-lived access keys.
+The deployment separates the public-facing ODK Central application from the PostgreSQL backend. The backend has no public IP, and database access is restricted to the frontend over the private network.
 
 ## Network controls
 
-- Expose only the required public application endpoint.
-- Restrict backend ingress to the frontend/application security group.
-- Restrict database ingress to the exact service that needs it.
-- Do not expose PostgreSQL, Docker APIs, SSH or internal application ports publicly.
-- Review IPv4 and IPv6 rules, not only IPv4.
+- ODK-FE is deployed in the public subnet and serves the ODK Central web application over HTTPS.
+- Cloudflare DNS is currently configured as **Proxied (orange cloud)** for the public hostname.
+- ODK-BE is deployed in the private subnet without a public IPv4 address.
+- PostgreSQL TCP 5432 is permitted only from the ODK-FE private source.
+- Do not expose PostgreSQL, Docker APIs or internal application ports to the public internet.
+- The private subnet uses a NAT Gateway for outbound setup and management connectivity; NAT does not provide unsolicited inbound access to ODK-BE.
+- Restrict SSH to approved administration sources and use a controlled management path.
 
-## Secrets and configuration
+## Database security
+
+The implementation guide records:
+- PostgreSQL 18.7 installed natively on ODK-BE.
+- Database role `odk` created without superuser, database-creation or role-creation privileges.
+- SCRAM password authentication.
+- Required extensions: `citext`, `pg_trgm` and `pgrowlocks`.
+- Private network connectivity from ODK-FE.
+- TLS hostname verification using `PGSSLMODE=verify-full`.
+- Certificate trust configured for Node.js and libpq using `NODE_EXTRA_CA_CERTS` and `PGSSLROOTCERT`.
+
+The implementation guide describes the initial certificate as self-signed. For a hardened production deployment, use a properly managed certificate or private CA, enforce encrypted database connections, and maintain a certificate renewal and trust-distribution process.
+
+## Public access and TLS
+
+- Nginx provides the frontend web/reverse-proxy service.
+- Let's Encrypt was used for the ODK public hostname.
+- Cloudflare is currently Proxied (orange cloud); verify the zone's SSL/TLS mode and origin connection settings.
+- Keep HTTP limited to required validation/redirect behavior and serve the application over HTTPS.
+- Do not disable certificate validation to work around TLS issues.
+
+## Administration and identity
+
+- The implementation guide records PuTTY SSH tunneling through ODK-FE for private backend administration.
+- It also records Systems Manager Session Manager and an EC2 IAM role in the deployment management/troubleshooting notes.
+- Use the currently configured approved administration path.
+- Do not transfer private keys to a jump host or commit them to source control.
+- Apply least-privilege IAM permissions and MFA for human AWS access.
+
+## Secrets and public repository safety
 
 Never commit:
+- Production `.env` files or database passwords.
+- AWS access keys, IAM credentials or session tokens.
+- SSH private keys or TLS private keys.
+- Database dumps, secrets volumes or unredacted backups.
+- Private host credentials or sensitive administrator details.
 
-- AWS access key IDs or secret access keys.
-- SSH private keys or certificates with private key material.
-- Database passwords, application secrets, API tokens or session secrets.
-- Production `.env` files, credential stores or configuration backups.
-- Terraform state files or plan files that may contain secrets.
+Use restrictive file permissions for environment files on the server (the guide uses `chmod 600 .env`). Keep real credentials and environment-specific values in a private runbook or a suitable secrets-management service.
 
-Use AWS Secrets Manager or Systems Manager Parameter Store with encryption and restrictive IAM access for secrets. Inject secrets at runtime rather than storing them in source control.
+## Demonstration limitations
 
-## Data protection
-
-Verify and document:
-
-- Encryption at rest for EBS volumes and database storage.
-- TLS for public access and sensitive service-to-service communication.
-- Backup encryption, access control and retention.
-- Whether uploaded media and database records are both included in backups.
-- Restore testing and recovery ownership.
-- Log retention and access restrictions.
-
-## Operational security
-
-- Apply operating system and container image security updates.
-- Pin and review container image versions where practical.
-- Monitor authentication events, system health and application errors.
-- Alert on backup failures, disk capacity, service availability and unusual access.
-- Review IAM permissions and security group rules periodically.
-
-## Before making the repository public
-
-- [ ] Search all files for passwords, tokens, keys and private certificates.
-- [ ] Remove account IDs, private IPs, personal IPs and internal DNS names unless intentionally approved for publication.
-- [ ] Review screenshots and diagrams for console identifiers and sensitive metadata.
-- [ ] Remove production `.env` files and backups.
-- [ ] Confirm no Terraform state, crash logs or credential files are committed.
-- [ ] Confirm that the repository contains no respondent data or research data.
-- [ ] Have the final architecture and network values checked against the live environment.
+The implementation guide records a working core web portal, but not full production readiness. ODK Collect submissions, attachments/media workflows and recovery procedures were not verified in that record. The deployment is in one Availability Zone and should not be described as highly available.
